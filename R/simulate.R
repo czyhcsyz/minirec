@@ -38,6 +38,8 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
   rec_daily <- if (daily) array(0, c(days, nc, 3), dimnames = list(NULL, cols, c("E", "L", "P"))) else NULL
   next_id <- 0
   uses_events <- !isFALSE(attr(model$update, "uses_events"))
+  keep_liked <- isTRUE(attr(model$like, "needs_liked"))             # like_once(): pairs liked so far
+  if (keep_liked) st$liked <- numeric(0)
   for (d in seq_len(days)) {
     st$day <- d
     new <- model$post(st)
@@ -68,6 +70,7 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
       ri <- match(shown$reader, readers_all); ci <- col_of(pool$author[shown$row])
       idx <- ri + (ci - 1) * length(readers_all); n <- length(readers_all) * nc
       E <- E + tabulate(idx, n); L <- L + tabulate(idx[liked], n)
+      if (keep_liked && any(liked)) st$liked <- c(st$liked, pair_key(shown$reader[liked], pool$id[shown$row[liked]]))
       s <- rowsum(prob, idx); k <- as.integer(rownames(s)); P[k] <- P[k] + s[, 1]
       if (daily) { rec_daily[d, , 1] <- rec_daily[d, , 1] + tabulate(ci, nc); rec_daily[d, , 2] <- rec_daily[d, , 2] + tabulate(ci[liked], nc)
                    rec_daily[d, , 3] <- rec_daily[d, , 3] + vapply(split(prob, factor(ci, levels = seq_len(nc))), sum, 0) }

@@ -128,6 +128,28 @@ post_fixed <- function(m_source = 100, m_ordinary = 1) {
 #' @export
 pool_today <- function() component(function(state, new) new, "pool", "pool_today()", exact = TRUE)
 
+#' Articles that stay in the pool for several days
+#'
+#' Each day's pool holds the articles posted in the last `days` days, so a reader can be shown an
+#' article again on a later day (never twice on one day). `pool_lifetime(1)` is `pool_today()`.
+#' Models with it can only be simulated; combine with [like_once()] so repeat impressions add no
+#' further likes.
+#' @param days Number of days an article stays in the pool.
+#' @export
+pool_lifetime <- function(days) {
+  if (length(days) != 1 || days < 1 || days != round(days)) stop("days must be a whole number of at least 1")
+  force(days)
+  f <- function(state, new) {
+    old <- state$articles
+    if (is.null(old) || !nrow(old)) return(new)
+    old <- old[old$born > state$day - days, , drop = FALSE]
+    if (!nrow(old)) return(new)
+    if (!setequal(names(old), names(new))) stop("articles of different days have different columns")
+    rbind(old, new[names(old)])
+  }
+  component(f, "pool", sprintf("pool_lifetime(%g)", days), exact = if (days == 1) TRUE else NULL)
+}
+
 ## ---- recommend: weights for (readers x articles in the pool) ------------------------------------
 
 #' Recommendation rules
@@ -223,6 +245,48 @@ like_matrix <- function(P) {
   component(f, "like", sprintf("like_matrix(%d x %d)", nrow(P), ncol(P)),
             exact = list(probs = function(state, readers, authors) P[readers, authors, drop = FALSE]))
 }
+
+#' Liking each article at most once
+#'
+#' Wraps a like component so that a reader who has already liked an article has probability 0 of
+#' liking it again. Matters only when articles stay in the pool for more than a day
+#' ([pool_lifetime()]). Models with it can only be simulated.
+#' @param like A like component.
+#' @export
+like_once <- function(like = like_distance()) {
+  if (!inherits(like, "recgain_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  f <- function(state, shown, pool) {
+    p <- like(state, shown, pool)
+    if (length(state$liked)) p[pair_key(shown$reader, pool$id[shown$row]) %in% state$liked] <- 0
+    p
+  }
+  component(f, "like", sprintf("like_once(%s)", attr(like, "label")), needs_liked = TRUE)
+}
+
+#' Saturation: each further article from the same author is less likely to be liked
+#'
+#' The `r`-th article from the same author that a reader is shown on a day is liked with the
+#' wrapped component's probability times `exp(-gamma * (r - 1))`. Articles are ranked in the order
+#' the read component returns them, which for [read_weighted()] is the order in which they arrive
+#' (highest priority first). Models with it can only be simulated.
+#' @param gamma Rate of decline per earlier article from the same author.
+#' @param like A like component.
+#' @export
+like_saturating <- function(gamma, like = like_distance()) {
+  if (!inherits(like, "recgain_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  if (length(gamma) != 1 || !(gamma >= 0)) stop("gamma must be a non-negative number")
+  force(gamma)
+  f <- function(state, shown, pool) {
+    p <- like(state, shown, pool)
+    r <- stats::ave(numeric(nrow(shown)), shown$reader, pool$author[shown$row], FUN = seq_along)
+    p * exp(-gamma * (r - 1))
+  }
+  component(f, "like", sprintf("like_saturating(%g, %s)", gamma, attr(like, "label")),
+            needs_liked = isTRUE(attr(like, "needs_liked")))
+}
+
+## key of a (reader, article) pair; exact in doubles for ids below 2^26 and 2^27
+pair_key <- function(reader, article) as.numeric(article) * 67108864 + as.numeric(reader)
 
 ## ---- update --------------------------------------------------------------------------------------
 
