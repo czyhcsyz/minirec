@@ -1,0 +1,19 @@
+Package: recgain
+Type: Package
+Title: A Minimal Agent-Based Model of Recommendation, Exposure, and Engagement
+Version: 0.0.1
+Authors@R: person("Anonymous", "Author", role = c("aut", "cre"), email = "anonymous@example.org")
+Description: A minimal, modular agent-based model of how a recommendation rule changes the
+    exposure and engagement of content sources at different positions. A day is split into
+    replaceable components (posting, pool, recommendation, reading, liking, updating). For static
+    models, expected counts are computed exactly; any model can be simulated. Readouts and a
+    decomposition of like-rate gains apply to both.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Imports: Rcpp (>= 1.0.0), stats, utils
+LinkingTo: Rcpp
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1
+Roxygen: list(markdown = TRUE)

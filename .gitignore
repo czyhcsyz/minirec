@@ -1,0 +1,9 @@
+src/*.o
+src/*.so
+src/*.dll
+.Rhistory
+.RData
+.Rproj.user/
+inst/doc/
+*.Rcheck/
+recgain_*.tar.gz
