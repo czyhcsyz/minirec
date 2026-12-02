@@ -1,0 +1,76 @@
+---
+title: "Getting started"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+recgain asks one question: when a recommendation rule replaces a baseline, how do the exposure
+and the likes of content sources at different positions change? Users sit on a line from 0 to 1.
+Each day every user posts, a rule weights the day's articles for each reader, each reader is shown
+`n_read` of them, and likes each with a probability that falls with distance.
+
+## A population and a model
+
+```{r}
+library(recgain)
+pop  <- two_group(mu = 0.2, n = 197, seed = 1)       # two groups of ordinary users, sources at 0, 0.5, 1
+new  <- minimal_model(pop, alpha = 4, beta = 4, n_read = 40, m_source = 40)   # rule: weight exp(-4 d)
+base <- set_rule(new, rec_random())                  # baseline: random recommendation
+new
+```
+
+## Expected counts and the gains
+
+`exact()` gives expected impressions and likes, without simulation noise. `gains()` compares the
+two rules: each source's exposure gain `a`, like-rate gain `g` and likes gain `l`, and, for the
+center against the two extremes combined, `A_E`, `G` and `A_L = A_E * G`.
+
+```{r}
+e0 <- exact(base); e1 <- exact(new)
+outcomes(e1)        # viewers and likes per article per day under the new rule
+gains(e0, e1)
+```
+
+Here the center loses less exposure than the extremes (`A_E > 1`), but its like rate rises much
+less (`G < 1`), so its relative likes fall (`A_L < 1`).
+
+## Why: the decomposition
+
+`source_gains()` writes each like-rate gain as `g = 1 + rho0 * CV0(h) * CV0(p)`: how much the
+source's readers differ in like probability (`cv0_p`), how unequally the rule multiplies their
+impressions (`cv0_h`), and how closely the two are aligned (`rho0`).
+
+```{r}
+source_gains(n0 = e0, n1 = e1)
+```
+
+`source_gains()` also takes plain reader x source matrices of impressions under the two rules and
+like probabilities, for example from logs of an experiment (see `?source_gains`).
+
+## Simulation
+
+Any model can be simulated. Runs with the same seed are paired across rules, which makes their
+comparison much less noisy.
+
+```{r}
+runs <- gains_runs(base, new, days = 10, seeds = 1:10)
+ck <- check_against_exact(runs, gains(e0, e1))
+ck$table[7:9, ]       # A_E, G, A_L: expected vs mean over seeds, and z
+c(max_abs_z = ck$max_abs_z, p_chisq = ck$p_chisq)
+```
+
+`check_against_exact()` is the check to run whenever a component changes: with the new mechanism
+switched off, the simulation should agree with `exact()` (no |z| much above 3).
+
+## Your own population
+
+`population(x, sources)` takes any positions for the ordinary users and any named source
+positions; `read_population(file, id)` reads one population from a CSV file with columns `seed`,
+`idx` and `x`, the first three users being the sources.
