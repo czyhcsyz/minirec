@@ -1,55 +1,54 @@
 # recgain
 
-A minimal agent-based model of how a recommendation rule changes the exposure and the likes of
-content sources at different positions.
+A minimal agent-based model of how a feed's ranking rule changes the views and likes of sources
+at different positions.
 
 ![recgain overview](man/figures/overview.png)
 
-Users sit on a line from 0 to 1. Each day every user posts, a rule weights the day's articles for
-each reader, each reader is shown `n_read` of them, and likes each with a probability that falls
-with distance. The day is split into six replaceable components (post, pool, recommend, read,
-like, update), so mechanisms can be swapped or added one at a time.
+Users sit on a line from 0 to 1. Three sources post often; everyone else posts once a day. Each
+day a rule weights the day's articles for every reader, each reader is shown `n_read` of them,
+and likes each with a chance that falls with distance. Compare a rule with a baseline (random
+recommendation by default) to see how each source's views and likes change.
 
-- **Exact expected counts** for static models (`exact()`), with no simulation noise.
-- **Simulation** of any model (`simulate_model()`); runs with the same seed are paired across rules.
-- **Readouts** that work for both: each source's exposure gain, like-rate gain and likes gain
-  (`gains()`), and a decomposition of the like-rate gain into who the source's readers are and how
-  the rule shifts impressions among them (`source_gains()`). `source_gains()` also takes plain
-  reader x source matrices, for example impressions from an experiment's logs.
-- **Ready-made extensions:** articles that stay in the pool for several days (`pool_lifetime()`,
-  with `like_once()`), saturation (`like_saturating()`), selectivity that varies with position,
-  estimated positions (`add_position_error()`), separate readers and posting accounts
-  (`separate_roles()`), and test articles placed anywhere on the line (`exact(test_at = z)`,
-  `test_gains()`).
+## Features
 
-## Install
+- 🧩 **Replaceable parts.** Each step of the day (post, pool, recommend, read, like, update) is a
+  component: swap one, or write your own with `component()`.
+- 🎯 **Exact or simulated.** For fixed rules, `exact()` gives expected counts with no noise;
+  `simulate_model()` runs any model, with paired runs across rules.
+- 🔍 **Why likes move.** `source_gains()` splits a source's change in like rate into who its
+  readers are and how the rule shifts views among them.
+
+## Quick start
 
 ```r
 # install.packages("remotes")
 remotes::install_github("<owner>/recgain", build_vignettes = TRUE)
-```
 
-## Example
-
-```r
 library(recgain)
-pop  <- two_group(mu = 0.2, seed = 1)          # two groups of users; sources at 0, 0.5 and 1
-new  <- minimal_model(pop)                     # proximity-based rule, weight exp(-4 d)
-base <- set_rule(new, rec_random())            # baseline: random recommendation
-gains(exact(base), exact(new))                 # exposure, like rate and likes: center vs extremes
-source_gains(n0 = exact(base), n1 = exact(new))
+pop  <- two_group(mu = 0.2, seed = 1)    # two groups of users; sources at 0, 0.5 and 1
+new  <- minimal_model(pop)               # rank by closeness, weight exp(-4 d)
+base <- set_rule(new, rec_random())      # baseline: random feed
+gains(exact(base), exact(new))
+#>  source      a     g      l
+#>    left 0.6767 1.756 1.1884
+#>  center 0.8657 1.050 0.9088
+#>   right 0.6993 1.777 1.2430
+#>
+#> center against left+right:  A_E = 1.2583   G = 0.5939   A_L = 0.7473
 ```
 
-`vignette("getting-started", package = "recgain")` walks through this;
-`vignette("adding-components", package = "recgain")` shows how to change components and write new ones.
+`a`, `g` and `l` are each source's change in views, like rate and likes. Here the center loses
+fewer views than the extremes (`A_E > 1`) but gains far less in like rate, so its share of likes
+falls (`A_L < 1`).
 
-## Limits
+## Learn more
 
-- Articles do not spread between readers (no sharing or reposting).
-- `exact()` covers models whose weights and like probabilities depend only on reader and author
-  and do not change over days; anything else must be simulated.
-- The cost of `exact()` grows roughly with N^2 * n_read: about 5 s per rule at N = 500 and
-  n_read = 100 on two cores.
+- `vignette("getting-started", package = "recgain")`
+- `vignette("adding-components", package = "recgain")`
+- Ready-made components: mixed rules (`rec_mix()`), estimated positions (`add_position_error()`),
+  selectivity that varies with position (`exp_like_by_position()`), and separate readers and
+  posting accounts (`separate_roles()`).
 
 ## License
 
