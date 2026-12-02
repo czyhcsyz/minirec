@@ -16,12 +16,17 @@ like, update), so mechanisms can be swapped or added one at a time.
   (`gains()`), and a decomposition of the like-rate gain into who the source's readers are and how
   the rule shifts impressions among them (`source_gains()`). `source_gains()` also takes plain
   reader x source matrices, for example impressions from an experiment's logs.
+- **Ready-made extensions:** articles that stay in the pool for several days (`pool_lifetime()`,
+  with `like_once()`), saturation (`like_saturating()`), selectivity that varies with position,
+  estimated positions (`add_position_error()`), separate readers and posting accounts
+  (`separate_roles()`), and test articles placed anywhere on the line (`exact(test_at = z)`,
+  `test_gains()`).
 
 ## Install
 
 ```r
 # install.packages("remotes")
-remotes::install_github("czyhcsyz/recgain", build_vignettes = TRUE)
+remotes::install_github("<owner>/recgain", build_vignettes = TRUE)
 ```
 
 ## Example
