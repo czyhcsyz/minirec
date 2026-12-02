@@ -21,7 +21,7 @@ like, update), so mechanisms can be swapped or added one at a time.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("<owner>/recgain", build_vignettes = TRUE)
+remotes::install_github("czyhcsyz/recgain", build_vignettes = TRUE)
 ```
 
 ## Example
