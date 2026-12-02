@@ -46,9 +46,9 @@ falls (`A_L < 1`).
 
 - `vignette("getting-started", package = "recgain")`
 - `vignette("adding-components", package = "recgain")`
-- Ready-made components: mixed rules (`rec_mix()`), estimated positions (`add_position_error()`),
-  selectivity that varies with position (`exp_like_by_position()`), and separate readers and
-  posting accounts (`separate_roles()`).
+- Ready-made components: articles that stay several days (`pool_lifetime()`, `like_once()`),
+  saturation (`like_saturating()`), estimated positions (`add_position_error()`), separate readers
+  and posting accounts (`separate_roles()`), and test articles (`exact(test_at = z)`).
 
 ## License
 
