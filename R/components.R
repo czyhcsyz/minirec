@@ -21,7 +21,23 @@
 #' * `update`: `function(state, events)`, returns the new state (`events` has columns `reader`,
 #'   `article`, `author`, `prob`, `liked`).
 #'
-#' A component made this way has no exact form, so a model that contains it can only be simulated.
+#' A component made this way has no exact form, so a model that contains it can only be simulated,
+#' unless `exact` gives one.
+#'
+#' @section The state:
+#' Every component gets `state`, a list with
+#' * `users`: one row per user, as in [population()]: `id`, position `x` in \[0, 1\], `role`,
+#'   `name`, the logicals `reads` and `posts`, and any further position columns such as `x_hat`;
+#' * `articles`: the pool, one row per article: `id`, `author`, `born` (the day it was posted) and
+#'   the position columns. In `post` and `pool` it is the previous day's pool (`NULL` on day 1);
+#' * `day`: the day, counting from 1;
+#' * `memory`: a list, empty on day 1, in which components can keep anything from one day to the
+#'   next.
+#'
+#' An `update` returns the state for the next day. It may change the users' positions, add columns
+#' and write to `memory`; it keeps the same users in the same order, and the same users read.
+#' [simulate_model()] checks this after every update, and that `x` stays a number in \[0, 1\] for
+#' every user.
 #' @param f The function.
 #' @param kind One of `"post"`, `"pool"`, `"recommend"`, `"read"`, `"like"`, `"update"`.
 #' @param label A short description, shown when the model is printed.
