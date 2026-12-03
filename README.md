@@ -1,6 +1,6 @@
 # minirec
 
-![minirec](man/figures/hero.png)
+![minirec: a minimal model of a feed, its pieces, and what you get](man/figures/minirec.png)
 
 A minimal agent-based model of a social media feed. Change how the feed ranks posts, and see which
 sources (the accounts that post the most), at which positions, gain views, which gain likes, and
@@ -18,8 +18,6 @@ whether the two move together.
   `simulate_model()` runs any model.
 - 🔍 **Why likes move.** `source_gains()` splits a source's change in like rate into who its readers
   are and how the feed shifts views among them.
-
-![minirec overview](man/figures/overview.png)
 
 ## ⚙️ The model
 
