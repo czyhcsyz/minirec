@@ -6,4 +6,4 @@ src/*.dll
 .Rproj.user/
 inst/doc/
 *.Rcheck/
-recgain_*.tar.gz
+minirec_*.tar.gz

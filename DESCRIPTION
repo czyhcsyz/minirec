@@ -1,4 +1,4 @@
-Package: recgain
+Package: minirec
 Type: Package
 Title: A Minimal Agent-Based Model of Recommendation, Exposure, and Engagement
 Version: 0.0.1

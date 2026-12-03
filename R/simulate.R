@@ -23,7 +23,7 @@
 #' @details The readers are fixed on day 1: an update component may change positions or posting,
 #'   but not who reads.
 #' @param daily Record each day's totals per source.
-#' @return An object of class `recgain_counts` with reader x source matrices `E` (impressions),
+#' @return An object of class `minirec_counts` with reader x source matrices `E` (impressions),
 #'   `L` (likes) and `P` (summed like probabilities); the last column pools all ordinary authors.
 #' @export
 simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FALSE) {
@@ -86,5 +86,5 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
   structure(list(E = E, L = L, P = P, posts = posts, days = days, type = "simulation", seed = seed, positions = src_pos,
                  daily = rec_daily, labels = vapply(model[c("post", "pool", "recommend", "read", "like", "update")],
                                                     function(cmp) attr(cmp, "label"), "")),
-            class = "recgain_counts")
+            class = "minirec_counts")
 }

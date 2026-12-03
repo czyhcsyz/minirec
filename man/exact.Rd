@@ -19,7 +19,7 @@ positions (not \code{\link[=rec_matrix]{rec_matrix()}} or \code{\link[=like_matr
 \item{nodes, window}{Passed to \code{\link[=exact_pi]{exact_pi()}}.}
 }
 \value{
-An object of class \code{recgain_counts}, like \code{\link[=simulate_model]{simulate_model()}}. Likes from ordinary authors are
+An object of class \code{minirec_counts}, like \code{\link[=simulate_model]{simulate_model()}}. Likes from ordinary authors are
 not computed (\code{NA}); impressions of ordinary authors are the remainder of \code{n_read}. With
 \code{test_at}, also \code{test}: for each position, the expected viewers and likes of the test article
 over \code{days} days (see \code{\link[=test_gains]{test_gains()}}).

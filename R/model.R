@@ -14,7 +14,7 @@ minimal_model <- function(pop, alpha = 4, beta = 4, rule = rec_proximity(exp_wei
   structure(list(pop = pop,
                  post = post_fixed(m_source, m_ordinary), pool = pool_today(), recommend = rule,
                  read = read_weighted(n_read), like = like_distance(exp_like(alpha)), update = update_none()),
-            class = "recgain_model")
+            class = "minirec_model")
 }
 
 #' @rdname minimal_model
@@ -23,7 +23,7 @@ minimal_model <- function(pop, alpha = 4, beta = 4, rule = rec_proximity(exp_wei
 #' @export
 set_components <- function(model, ...) {
   for (comp in list(...)) {
-    if (!inherits(comp, "recgain_component"))
+    if (!inherits(comp, "minirec_component"))
       stop("set_components() takes components such as rec_random() or like_distance(...); wrap your own function with component()")
     model[[attr(comp, "kind")]] <- comp
   }
@@ -33,15 +33,15 @@ set_components <- function(model, ...) {
 #' @rdname minimal_model
 #' @export
 set_rule <- function(model, rule) {
-  if (!inherits(rule, "recgain_component") || attr(rule, "kind") != "recommend")
+  if (!inherits(rule, "minirec_component") || attr(rule, "kind") != "recommend")
     stop("set_rule() takes a recommend component such as rec_random(); use set_components() for other kinds")
   set_components(model, rule)
 }
 
 #' @export
-print.recgain_model <- function(x, ...) {
+print.minirec_model <- function(x, ...) {
   p <- x$pop
-  cat(sprintf("recgain model: %d users (%d sources: %s)\n", nrow(p), sum(p$role == "source"),
+  cat(sprintf("minirec model: %d users (%d sources: %s)\n", nrow(p), sum(p$role == "source"),
               paste(sprintf("%s at %g", p$name[p$role == "source"], p$x[p$role == "source"]), collapse = ", ")))
   for (k in c("post", "pool", "recommend", "read", "like", "update")) cat(sprintf("  %-9s %s\n", k, attr(x[[k]], "label")))
   miss <- exact_blockers(x)
