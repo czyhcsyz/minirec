@@ -30,7 +30,7 @@ test_that("a marginal article equals an extra one-article author in a large pool
 })
 
 test_that("reproduces the paper's stored probabilities (population 60018010, beta = 4)", {
-  f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "recgain")
+  f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "minirec")
   d <- read.csv(f, colClasses = c("character", "numeric", "numeric", "numeric"))
   x <- as.numeric(d$x); N <- length(x)
   p <- exact_pi(exp(-4 * abs(outer(x, x, "-"))), c(rep(100, 3), rep(1, N - 3)), self = 1:N, targets = 1:3)$pi

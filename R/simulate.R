@@ -23,14 +23,14 @@
 #' @details The readers are fixed on day 1: an update component may change positions or posting,
 #'   but not who reads.
 #' @param daily Record each day's totals per source.
-#' @return An object of class `recgain_counts` with reader x source matrices `E` (impressions),
+#' @return An object of class `minirec_counts` with reader x source matrices `E` (impressions),
 #'   `L` (likes) and `P` (summed like probabilities); the last column pools all ordinary authors.
 #' @export
 simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FALSE) {
   st <- list(users = as.data.frame(model$pop), articles = NULL, day = 0L, memory = list())
   src <- sources_of(model$pop); src_names <- model$pop$name[match(src, model$pop$id)]
   src_pos <- setNames(model$pop$x[match(src, model$pop$id)], src_names)
-  readers_all <- st$users$id[st$users$reads]
+  readers_all <- st$users$id[st$users$reads]; ids_all <- st$users$id
   cols <- c(src_names, "ordinary"); nc <- length(cols)
   col_of <- function(author) { j <- match(author, src); ifelse(is.na(j), nc, j) }
   E <- L <- P <- matrix(0, length(readers_all), nc, dimnames = list(readers_all, cols))
@@ -38,6 +38,8 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
   rec_daily <- if (daily) array(0, c(days, nc, 3), dimnames = list(NULL, cols, c("E", "L", "P"))) else NULL
   next_id <- 0
   uses_events <- !isFALSE(attr(model$update, "uses_events"))
+  keep_liked <- isTRUE(attr(model$like, "needs_liked"))             # like_once(): pairs liked so far
+  if (keep_liked) st$liked <- numeric(0)
   for (d in seq_len(days)) {
     st$day <- d
     new <- model$post(st)
@@ -68,6 +70,7 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
       ri <- match(shown$reader, readers_all); ci <- col_of(pool$author[shown$row])
       idx <- ri + (ci - 1) * length(readers_all); n <- length(readers_all) * nc
       E <- E + tabulate(idx, n); L <- L + tabulate(idx[liked], n)
+      if (keep_liked && any(liked)) st$liked <- c(st$liked, pair_key(shown$reader[liked], pool$id[shown$row[liked]]))
       s <- rowsum(prob, idx); k <- as.integer(rownames(s)); P[k] <- P[k] + s[, 1]
       if (daily) { rec_daily[d, , 1] <- rec_daily[d, , 1] + tabulate(ci, nc); rec_daily[d, , 2] <- rec_daily[d, , 2] + tabulate(ci[liked], nc)
                    rec_daily[d, , 3] <- rec_daily[d, , 3] + vapply(split(prob, factor(ci, levels = seq_len(nc))), sum, 0) }
@@ -76,12 +79,26 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
     }
     if (uses_events) {
       st <- model$update(st, do.call(rbind, ev))
-      if (!identical(st$users$id[st$users$reads], readers_all))
-        stop("the update component changed who reads (day ", d, "); simulate_model() keeps the readers of day 1")
+      check_update(st, ids_all, readers_all, d)
     }
   }
   structure(list(E = E, L = L, P = P, posts = posts, days = days, type = "simulation", seed = seed, positions = src_pos,
                  daily = rec_daily, labels = vapply(model[c("post", "pool", "recommend", "read", "like", "update")],
                                                     function(cmp) attr(cmp, "label"), "")),
-            class = "recgain_counts")
+            class = "minirec_counts")
+}
+
+## after each update: the same users, the same readers, and positions that are numbers (x in [0, 1])
+check_update <- function(st, ids, readers, d) {
+  where <- paste0(" (day ", d, ")")
+  if (!is.list(st) || !is.data.frame(st$users)) stop("the update component must return the state, with users a data frame", where)
+  u <- st$users
+  if (!identical(u$id, ids)) stop("the update component changed the users", where, "; it may move them, not add, drop or reorder them")
+  if (!identical(u$id[u$reads], readers)) stop("the update component changed who reads", where, "; simulate_model() keeps the readers of day 1")
+  for (cl in pos_cols(u)) {
+    v <- u[[cl]]
+    if (!is.numeric(v) || any(!is.finite(v))) stop("after the update, position column ", cl, " must hold finite numbers", where)
+  }
+  if (any(u$x < 0 | u$x > 1)) stop("the update component moved users outside [0, 1]", where)
+  invisible(TRUE)
 }

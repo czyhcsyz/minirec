@@ -1,5 +1,5 @@
 ## ---------------------------------------------------------------------------------------------
-## Components of one day. Each is a function with class "recgain_component" and attributes:
+## Components of one day. Each is a function with class "minirec_component" and attributes:
 ##   kind   one of post, pool, recommend, read, like, update
 ##   exact  NULL, or the component's exact form (see exact.R); a component without one makes a
 ##          model simulation-only
@@ -21,7 +21,23 @@
 #' * `update`: `function(state, events)`, returns the new state (`events` has columns `reader`,
 #'   `article`, `author`, `prob`, `liked`).
 #'
-#' A component made this way has no exact form, so a model that contains it can only be simulated.
+#' A component made this way has no exact form, so a model that contains it can only be simulated,
+#' unless `exact` gives one.
+#'
+#' @section The state:
+#' Every component gets `state`, a list with
+#' * `users`: one row per user, as in [population()]: `id`, position `x` in \[0, 1\], `role`,
+#'   `name`, the logicals `reads` and `posts`, and any further position columns such as `x_hat`;
+#' * `articles`: the pool, one row per article: `id`, `author`, `born` (the day it was posted) and
+#'   the position columns. In `post` and `pool` it is the previous day's pool (`NULL` on day 1);
+#' * `day`: the day, counting from 1;
+#' * `memory`: a list, empty on day 1, in which components can keep anything from one day to the
+#'   next.
+#'
+#' An `update` returns the state for the next day. It may change the users' positions, add columns
+#' and write to `memory`; it keeps the same users in the same order, and the same users read.
+#' [simulate_model()] checks this after every update, and that `x` stays a number in \[0, 1\] for
+#' every user.
 #' @param f The function.
 #' @param kind One of `"post"`, `"pool"`, `"recommend"`, `"read"`, `"like"`, `"update"`.
 #' @param label A short description, shown when the model is printed.
@@ -38,11 +54,11 @@ component <- function(f, kind, label = deparse(substitute(f))[1], exact = NULL, 
   kinds <- c("post", "pool", "recommend", "read", "like", "update")
   if (!is.function(f)) stop("f must be a function")
   if (!(length(kind) == 1 && kind %in% kinds)) stop("kind must be one of ", paste(kinds, collapse = ", "))
-  structure(f, class = c("recgain_component", "function"), kind = kind, label = label, exact = exact, ...)
+  structure(f, class = c("minirec_component", "function"), kind = kind, label = label, exact = exact, ...)
 }
 
 #' @export
-print.recgain_component <- function(x, ...) {
+print.minirec_component <- function(x, ...) {
   cat(sprintf("<%s component> %s%s\n", attr(x, "kind"), attr(x, "label"),
               if (is.null(attr(x, "exact"))) "  [simulation only]" else ""))
   invisible(x)
@@ -127,6 +143,28 @@ post_fixed <- function(m_source = 100, m_ordinary = 1) {
 #' Pool: each day's pool holds only that day's articles
 #' @export
 pool_today <- function() component(function(state, new) new, "pool", "pool_today()", exact = TRUE)
+
+#' Articles that stay in the pool for several days
+#'
+#' Each day's pool holds the articles posted in the last `days` days, so a reader can be shown an
+#' article again on a later day (never twice on one day). `pool_lifetime(1)` is `pool_today()`.
+#' Models with it can only be simulated; combine with [like_once()] so repeat impressions add no
+#' further likes.
+#' @param days Number of days an article stays in the pool.
+#' @export
+pool_lifetime <- function(days) {
+  if (length(days) != 1 || days < 1 || days != round(days)) stop("days must be a whole number of at least 1")
+  force(days)
+  f <- function(state, new) {
+    old <- state$articles
+    if (is.null(old) || !nrow(old)) return(new)
+    old <- old[old$born > state$day - days, , drop = FALSE]
+    if (!nrow(old)) return(new)
+    if (!setequal(names(old), names(new))) stop("articles of different days have different columns")
+    rbind(old, new[names(old)])
+  }
+  component(f, "pool", sprintf("pool_lifetime(%g)", days), exact = if (days == 1) TRUE else NULL)
+}
 
 ## ---- recommend: weights for (readers x articles in the pool) ------------------------------------
 
@@ -223,6 +261,48 @@ like_matrix <- function(P) {
   component(f, "like", sprintf("like_matrix(%d x %d)", nrow(P), ncol(P)),
             exact = list(probs = function(state, readers, authors) P[readers, authors, drop = FALSE]))
 }
+
+#' Liking each article at most once
+#'
+#' Wraps a like component so that a reader who has already liked an article has probability 0 of
+#' liking it again. Matters only when articles stay in the pool for more than a day
+#' ([pool_lifetime()]). Models with it can only be simulated.
+#' @param like A like component.
+#' @export
+like_once <- function(like = like_distance()) {
+  if (!inherits(like, "minirec_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  f <- function(state, shown, pool) {
+    p <- like(state, shown, pool)
+    if (length(state$liked)) p[pair_key(shown$reader, pool$id[shown$row]) %in% state$liked] <- 0
+    p
+  }
+  component(f, "like", sprintf("like_once(%s)", attr(like, "label")), needs_liked = TRUE)
+}
+
+#' Saturation: each further article from the same author is less likely to be liked
+#'
+#' The `r`-th article from the same author that a reader is shown on a day is liked with the
+#' wrapped component's probability times `exp(-gamma * (r - 1))`. Articles are ranked in the order
+#' the read component returns them, which for [read_weighted()] is the order in which they arrive
+#' (highest priority first). Models with it can only be simulated.
+#' @param gamma Rate of decline per earlier article from the same author.
+#' @param like A like component.
+#' @export
+like_saturating <- function(gamma, like = like_distance()) {
+  if (!inherits(like, "minirec_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  if (length(gamma) != 1 || !(gamma >= 0)) stop("gamma must be a non-negative number")
+  force(gamma)
+  f <- function(state, shown, pool) {
+    p <- like(state, shown, pool)
+    r <- stats::ave(numeric(nrow(shown)), shown$reader, pool$author[shown$row], FUN = seq_along)
+    p * exp(-gamma * (r - 1))
+  }
+  component(f, "like", sprintf("like_saturating(%g, %s)", gamma, attr(like, "label")),
+            needs_liked = isTRUE(attr(like, "needs_liked")))
+}
+
+## key of a (reader, article) pair; exact in doubles for ids below 2^26 and 2^27
+pair_key <- function(reader, article) as.numeric(article) * 67108864 + as.numeric(reader)
 
 ## ---- update --------------------------------------------------------------------------------------
 

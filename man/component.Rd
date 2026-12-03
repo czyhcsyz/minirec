@@ -35,8 +35,28 @@ article (\code{shown} has columns \code{reader} and \code{row}).
 }
 }
 \details{
-A component made this way has no exact form, so a model that contains it can only be simulated.
+A component made this way has no exact form, so a model that contains it can only be simulated,
+unless \code{exact} gives one.
 }
+\section{The state}{
+
+Every component gets \code{state}, a list with
+\itemize{
+\item \code{users}: one row per user, as in \code{\link[=population]{population()}}: \code{id}, position \code{x} in [0, 1], \code{role},
+\code{name}, the logicals \code{reads} and \code{posts}, and any further position columns such as \code{x_hat};
+\item \code{articles}: the pool, one row per article: \code{id}, \code{author}, \code{born} (the day it was posted) and
+the position columns. In \code{post} and \code{pool} it is the previous day's pool (\code{NULL} on day 1);
+\item \code{day}: the day, counting from 1;
+\item \code{memory}: a list, empty on day 1, in which components can keep anything from one day to the
+next.
+}
+
+An \code{update} returns the state for the next day. It may change the users' positions, add columns
+and write to \code{memory}; it keeps the same users in the same order, and the same users read.
+\code{\link[=simulate_model]{simulate_model()}} checks this after every update, and that \code{x} stays a number in [0, 1] for
+every user.
+}
+
 \examples{
 # Recommend articles by people near the reader, but never more than distance 0.3 away
 near_only <- component(function(state, pool, readers) {

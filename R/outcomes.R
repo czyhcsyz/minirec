@@ -7,7 +7,7 @@
 #' `G` and relative likes `A_L = A_E * G`. Within a group, impressions and likes are summed before
 #' the ratio is taken (the paper's pooled extremes, X).
 #'
-#' @param x,base,new Objects of class `recgain_counts` from [simulate_model()] or [exact()]: the
+#' @param x,base,new Objects of class `minirec_counts` from [simulate_model()] or [exact()]: the
 #'   baseline first, as in [source_gains()].
 #' @param likes For simulations, `"expected"` likes (summed like probabilities; the default, as in
 #'   [gains_runs()] and [source_gains()]) or `"realized"` likes. Both estimate the same quantity;
@@ -40,7 +40,7 @@ gains <- function(base, new, focal = NULL, vs = NULL, likes = c("expected", "rea
   f <- grp(focal); v <- grp(vs)
   rel <- c(A_E = unname(f["a"] / v["a"]), G = unname(f["g"] / v["g"]))
   rel["A_L"] <- rel[["A_E"]] * rel[["G"]]
-  structure(list(per_source = per, focal = focal, vs = vs, relative = rel), class = "recgain_comparison")
+  structure(list(per_source = per, focal = focal, vs = vs, relative = rel), class = "minirec_comparison")
 }
 
 default_focal <- function(pos) {
@@ -52,7 +52,7 @@ default_focal <- function(pos) {
 }
 
 #' @export
-print.recgain_comparison <- function(x, ...) {
+print.minirec_comparison <- function(x, ...) {
   print(x$per_source, digits = 4, row.names = FALSE)
   cat(sprintf("\n%s against %s:  A_E = %.4f   G = %.4f   A_L = %.4f\n", paste(x$focal, collapse = "+"),
               paste(x$vs, collapse = "+"), x$relative["A_E"], x$relative["G"], x$relative["A_L"]))
@@ -105,4 +105,24 @@ check_against_exact <- function(runs, expected) {
   list(table = data.frame(quantity = names(ex), expected = exp(ex), simulated = exp(m), z = z, row.names = NULL),
        max_abs_z = max(abs(z)), chisq = sum(z[base]^2), df = sum(base),
        p_chisq = stats::pchisq(sum(z[base]^2), sum(base), lower.tail = FALSE))
+}
+
+#' Gains of test articles
+#'
+#' For test articles computed with `exact(..., test_at = z)` under a baseline and a new rule: the
+#' exposure gain `a`, like-rate gain `g` and likes gain `l` of an article at each position.
+#' @param base,new Results of [exact()] with the same `test_at`, the baseline first.
+#' @return A data frame with `z`, `a`, `g`, `l`.
+#' @examples
+#' pop <- uniform_population(n = 97, seed = 1)
+#' m1 <- minimal_model(pop, n_read = 20, m_source = 20); m0 <- set_rule(m1, rec_random())
+#' z <- seq(0, 1, by = 0.25)
+#' test_gains(exact(m0, test_at = z), exact(m1, test_at = z))
+#' @export
+test_gains <- function(base, new) {
+  t0 <- base$test; t1 <- new$test
+  if (is.null(t0) || is.null(t1)) stop("compute both results with exact(..., test_at = z)")
+  if (!isTRUE(all.equal(t0$z, t1$z))) stop("the two results have different test positions")
+  a <- (t1$viewers / new$days) / (t0$viewers / base$days); r0 <- t0$likes / t0$viewers; r1 <- t1$likes / t1$viewers
+  data.frame(z = t1$z, a = a, g = r1 / r0, l = a * r1 / r0)
 }

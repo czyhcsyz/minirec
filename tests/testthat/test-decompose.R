@@ -1,5 +1,5 @@
 example <- function() {
-  d <- read.csv(system.file("extdata", "example_counts.csv", package = "recgain"))
+  d <- read.csv(system.file("extdata", "example_counts.csv", package = "minirec"))
   w <- function(v) tapply(d[[v]], list(d$reader, factor(d$source, c("left", "center", "right"))), identity)
   list(n0 = w("n0"), n1 = w("n1"), p = w("p"))
 }

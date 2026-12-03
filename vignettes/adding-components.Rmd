@@ -15,7 +15,7 @@ A model is a population plus six components, one of each kind: `post`, `pool`, `
 `read`, `like`, `update`. Replace any of them with `set_components()`.
 
 ```{r}
-library(recgain)
+library(minirec)
 pop  <- two_group(mu = 0.2, n = 197, seed = 1)
 new  <- minimal_model(pop, n_read = 40, m_source = 40)
 base <- set_rule(new, rec_random())
@@ -42,8 +42,30 @@ or several dimensions of position.
 
 ## Writing a new component
 
-Wrap a function with `component()`. Its arguments depend on its kind (see `?component`). Here an
-update makes each ordinary reader move a little toward the articles it liked:
+Wrap a function with `component()`. Its arguments depend on its kind (see `?component`). Every
+component gets the day's `state`: the users with their positions (`state$users`), the pool
+(`state$articles`), the day (`state$day`) and a `memory` list for anything kept from one day to the
+next; `?component` lists what each holds.
+
+Here a post component lets each user post a different number of articles a day. The counts do not
+change from day to day, so the component can pass them to `exact()` as its exact form:
+
+```{r}
+set.seed(3)
+per_day <- ifelse(pop$role == "source", 40,
+                  sample(0:3, nrow(pop), replace = TRUE, prob = c(0.3, 0.4, 0.2, 0.1)))
+counts <- function(users) ifelse(users$posts, per_day[match(users$id, pop$id)], 0)
+
+varied <- component(function(state) {
+  u <- state$users; who <- rep(u$id, counts(u))
+  data.frame(author = who, born = state$day, x = u$x[match(who, u$id)])
+}, "post", "posts per user vary", exact = function(state) list(counts = counts(state$users)))
+
+gains(exact(set_components(base, varied)), exact(set_components(new, varied)))
+```
+
+An update returns the state for the next day. Here each ordinary reader moves a little toward the
+articles it liked:
 
 ```{r}
 drift <- component(function(state, events) {
@@ -59,7 +81,8 @@ new_drift  <- set_components(new, drift)
 base_drift <- set_components(base, drift)
 ```
 
-A component written this way has no exact form, so the model can only be simulated:
+`simulate_model()` checks the state after every update: the same users, the same readers, and
+positions `x` in \[0, 1\]. This update has no exact form, so the model can only be simulated:
 
 ```{r}
 try(exact(new_drift))

@@ -10,7 +10,7 @@ outcomes(x, likes = c("expected", "realized"))
 gains(base, new, focal = NULL, vs = NULL, likes = c("expected", "realized"))
 }
 \arguments{
-\item{x, base, new}{Objects of class \code{recgain_counts} from \code{\link[=simulate_model]{simulate_model()}} or \code{\link[=exact]{exact()}}: the
+\item{x, base, new}{Objects of class \code{minirec_counts} from \code{\link[=simulate_model]{simulate_model()}} or \code{\link[=exact]{exact()}}: the
 baseline first, as in \code{\link[=source_gains]{source_gains()}}.}
 
 \item{likes}{For simulations, \code{"expected"} likes (summed like probabilities; the default, as in
