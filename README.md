@@ -42,7 +42,7 @@ between 0.35 and 0.65; `population(x)` takes any positions.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("czyhcsyz/recgain@dev", build_vignettes = TRUE)
+remotes::install_github("czyhcsyz/minirec@dev", build_vignettes = TRUE)
 
 library(minirec)
 pop  <- two_group(seed = 1)
