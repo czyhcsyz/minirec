@@ -25,7 +25,7 @@ recommendation by default) to see how each source's views and likes change.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("czyhcsyz/recgain", build_vignettes = TRUE)
+remotes::install_github("czyhcsyz/minirec", build_vignettes = TRUE)
 
 library(recgain)
 pop  <- two_group(mu = 0.2, seed = 1)    # two groups of users; sources at 0, 0.5 and 1
