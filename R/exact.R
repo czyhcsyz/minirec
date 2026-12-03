@@ -13,7 +13,7 @@
 #'   among the sources' or other authors' impressions. Needs a rule and a like component defined by
 #'   positions (not [rec_matrix()] or [like_matrix()]).
 #' @param nodes,window Passed to [exact_pi()].
-#' @return An object of class `recgain_counts`, like [simulate_model()]. Likes from ordinary authors are
+#' @return An object of class `minirec_counts`, like [simulate_model()]. Likes from ordinary authors are
 #'   not computed (`NA`); impressions of ordinary authors are the remainder of `n_read`. With
 #'   `test_at`, also `test`: for each position, the expected viewers and likes of the test article
 #'   over `days` days (see [test_gains()]).
@@ -60,7 +60,7 @@ exact <- function(model, days = 1, test_at = NULL, nodes = 96L, window = 80) {
                  positions = setNames(u$x[match(src, u$id)], src_names),
                  labels = vapply(model[c("post", "pool", "recommend", "read", "like", "update")],
                                  function(cmp) attr(cmp, "label"), "")),
-            class = "recgain_counts")
+            class = "minirec_counts")
 }
 
 ## components without an exact form

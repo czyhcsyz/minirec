@@ -1,5 +1,5 @@
 ## ---------------------------------------------------------------------------------------------
-## Components of one day. Each is a function with class "recgain_component" and attributes:
+## Components of one day. Each is a function with class "minirec_component" and attributes:
 ##   kind   one of post, pool, recommend, read, like, update
 ##   exact  NULL, or the component's exact form (see exact.R); a component without one makes a
 ##          model simulation-only
@@ -38,11 +38,11 @@ component <- function(f, kind, label = deparse(substitute(f))[1], exact = NULL, 
   kinds <- c("post", "pool", "recommend", "read", "like", "update")
   if (!is.function(f)) stop("f must be a function")
   if (!(length(kind) == 1 && kind %in% kinds)) stop("kind must be one of ", paste(kinds, collapse = ", "))
-  structure(f, class = c("recgain_component", "function"), kind = kind, label = label, exact = exact, ...)
+  structure(f, class = c("minirec_component", "function"), kind = kind, label = label, exact = exact, ...)
 }
 
 #' @export
-print.recgain_component <- function(x, ...) {
+print.minirec_component <- function(x, ...) {
   cat(sprintf("<%s component> %s%s\n", attr(x, "kind"), attr(x, "label"),
               if (is.null(attr(x, "exact"))) "  [simulation only]" else ""))
   invisible(x)
@@ -254,7 +254,7 @@ like_matrix <- function(P) {
 #' @param like A like component.
 #' @export
 like_once <- function(like = like_distance()) {
-  if (!inherits(like, "recgain_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  if (!inherits(like, "minirec_component") || attr(like, "kind") != "like") stop("like must be a like component")
   f <- function(state, shown, pool) {
     p <- like(state, shown, pool)
     if (length(state$liked)) p[pair_key(shown$reader, pool$id[shown$row]) %in% state$liked] <- 0
@@ -273,7 +273,7 @@ like_once <- function(like = like_distance()) {
 #' @param like A like component.
 #' @export
 like_saturating <- function(gamma, like = like_distance()) {
-  if (!inherits(like, "recgain_component") || attr(like, "kind") != "like") stop("like must be a like component")
+  if (!inherits(like, "minirec_component") || attr(like, "kind") != "like") stop("like must be a like component")
   if (length(gamma) != 1 || !(gamma >= 0)) stop("gamma must be a non-negative number")
   force(gamma)
   f <- function(state, shown, pool) {

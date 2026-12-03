@@ -7,7 +7,7 @@
 #'
 #' @param x Positions of the ordinary users.
 #' @param sources Positions of the sources, named (default: left, center and right at 0, 0.5, 1).
-#' @return A data frame of class `recgain_population`.
+#' @return A data frame of class `minirec_population`.
 #' @export
 population <- function(x, sources = c(left = 0, center = 0.5, right = 1)) {
   if (is.null(names(sources))) names(sources) <- paste0("source", seq_along(sources))
@@ -18,7 +18,7 @@ population <- function(x, sources = c(left = 0, center = 0.5, right = 1)) {
                   role = c(rep("source", ns), rep("ordinary", length(x))),
                   name = c(names(sources), rep(NA_character_, length(x))),
                   reads = TRUE, posts = TRUE, stringsAsFactors = FALSE)
-  class(p) <- c("recgain_population", "data.frame")
+  class(p) <- c("minirec_population", "data.frame")
   p
 }
 

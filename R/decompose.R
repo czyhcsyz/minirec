@@ -58,12 +58,12 @@
 #'   is the source nearest the middle of the sources' range against all others; with matrices give
 #'   them, or give `positions`.
 #' @param positions Named source positions, used only to choose the default `focal`.
-#' @return An object of class `recgain_decomposition`: `table` (one row per source and per pooled
+#' @return An object of class `minirec_decomposition`: `table` (one row per source and per pooled
 #'   group), `relative` (`A_E`, `G`, `A_L` of focal against vs), `focal`, `vs`, and `runs` (number
 #'   of simulation runs behind the counts; 0 for expected counts).
 #' @examples
 #' # Expected counts for the paper's example population (Table A1), one row per reader and source
-#' d <- read.csv(system.file("extdata", "example_counts.csv", package = "recgain"))
+#' d <- read.csv(system.file("extdata", "example_counts.csv", package = "minirec"))
 #' source_gains(n0 = xtabs(n0 ~ reader + source, d), n1 = xtabs(n1 ~ reader + source, d),
 #'              p = xtabs(p ~ reader + source, d), focal = "center")
 #'
@@ -108,7 +108,7 @@ source_gains <- function(n0, n1, p = NULL, p1 = NULL, focal = NULL, vs = NULL, p
   f <- rows[[paste(focal, collapse = "+")]]; v <- rows[[paste(vs, collapse = "+")]]
   rel <- c(A_E = f[["a"]] / v[["a"]], G = f[["g"]] / v[["g"]]); rel["A_L"] <- rel[["A_E"]] * rel[["G"]]
   structure(list(table = tab, relative = rel, focal = focal, vs = vs, runs = runs),
-            class = "recgain_decomposition")
+            class = "minirec_decomposition")
 }
 
 ## put matrices on the same source (column) and reader (row) order, by name
@@ -165,12 +165,12 @@ decompose_pairs <- function(n0, n1, p0, p1) {
     like_rate_new_readers = if (any(newr)) sum(n1[newr] * p1[newr]) / sum(n1[newr]) else NA_real_)
 }
 
-is_result <- function(x) inherits(x, "recgain_counts") || (is.list(x) && length(x) && !is.data.frame(x) &&
-                                                            all(vapply(x, inherits, NA, "recgain_counts")))
+is_result <- function(x) inherits(x, "minirec_counts") || (is.list(x) && length(x) && !is.data.frame(x) &&
+                                                            all(vapply(x, inherits, NA, "minirec_counts")))
 
 ## sum the counts of a list of simulation runs (or return a single result as is)
 sum_runs <- function(x) {
-  if (inherits(x, "recgain_counts")) return(c(x, runs = if (x$type == "exact") 0 else 1))
+  if (inherits(x, "minirec_counts")) return(c(x, runs = if (x$type == "exact") 0 else 1))
   if (any(vapply(x, function(r) r$type == "exact", NA))) stop("pass expected counts on their own, not in a list")
   out <- x[[1]]
   for (r in x[-1]) {
@@ -182,7 +182,7 @@ sum_runs <- function(x) {
 }
 
 #' @export
-print.recgain_decomposition <- function(x, digits = 3, ...) {
+print.minirec_decomposition <- function(x, digits = 3, ...) {
   tab <- x$table
   keep <- c("group", "a", "like_rate_base", "like_rate_new", "g", "rho0", "cv0_h", "cv0_p")
   extra <- c(if (any(abs(tab$b) > 1e-12)) "b", if (any(tab$new_share > 0)) c("new_share", "g_reached", "like_rate_new_readers"))

@@ -1,9 +1,9 @@
-# recgain
+# minirec
 
 A minimal agent-based model of how a feed's ranking rule changes the views and likes of sources
 at different positions.
 
-![recgain overview](man/figures/overview.png)
+![minirec overview](man/figures/overview.png)
 
 Users sit on a line from 0 to 1. Three sources post often; everyone else posts once a day. Each
 day a rule weights the day's articles for every reader, each reader is shown `n_read` of them,
@@ -23,9 +23,9 @@ recommendation by default) to see how each source's views and likes change.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("<owner>/recgain", build_vignettes = TRUE)
+remotes::install_github("<owner>/minirec", build_vignettes = TRUE)
 
-library(recgain)
+library(minirec)
 pop  <- two_group(mu = 0.2, seed = 1)    # two groups of users; sources at 0, 0.5 and 1
 new  <- minimal_model(pop)               # rank by closeness, weight exp(-4 d)
 base <- set_rule(new, rec_random())      # baseline: random feed
@@ -44,8 +44,8 @@ falls (`A_L < 1`).
 
 ## Learn more
 
-- `vignette("getting-started", package = "recgain")`
-- `vignette("adding-components", package = "recgain")`
+- `vignette("getting-started", package = "minirec")`
+- `vignette("adding-components", package = "minirec")`
 - Ready-made components: articles that stay several days (`pool_lifetime()`, `like_once()`),
   saturation (`like_saturating()`), estimated positions (`add_position_error()`), separate readers
   and posting accounts (`separate_roles()`), and test articles (`exact(test_at = z)`).

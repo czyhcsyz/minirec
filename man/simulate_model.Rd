@@ -21,7 +21,7 @@ may create more of them.}
 \item{daily}{Record each day's totals per source.}
 }
 \value{
-An object of class \code{recgain_counts} with reader x source matrices \code{E} (impressions),
+An object of class \code{minirec_counts} with reader x source matrices \code{E} (impressions),
 \code{L} (likes) and \code{P} (summed like probabilities); the last column pools all ordinary authors.
 }
 \description{

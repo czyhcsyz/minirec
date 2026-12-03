@@ -31,7 +31,7 @@ them, or give \code{positions}.}
 \item{positions}{Named source positions, used only to choose the default \code{focal}.}
 }
 \value{
-An object of class \code{recgain_decomposition}: \code{table} (one row per source and per pooled
+An object of class \code{minirec_decomposition}: \code{table} (one row per source and per pooled
 group), \code{relative} (\code{A_E}, \code{G}, \code{A_L} of focal against vs), \code{focal}, \code{vs}, and \code{runs} (number
 of simulation runs behind the counts; 0 for expected counts).
 }
@@ -91,7 +91,7 @@ both rules give \code{b} different from 0.
 
 \examples{
 # Expected counts for the paper's example population (Table A1), one row per reader and source
-d <- read.csv(system.file("extdata", "example_counts.csv", package = "recgain"))
+d <- read.csv(system.file("extdata", "example_counts.csv", package = "minirec"))
 source_gains(n0 = xtabs(n0 ~ reader + source, d), n1 = xtabs(n1 ~ reader + source, d),
              p = xtabs(p ~ reader + source, d), focal = "center")
 

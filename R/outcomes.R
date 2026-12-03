@@ -7,7 +7,7 @@
 #' `G` and relative likes `A_L = A_E * G`. Within a group, impressions and likes are summed before
 #' the ratio is taken (the paper's pooled extremes, X).
 #'
-#' @param x,base,new Objects of class `recgain_counts` from [simulate_model()] or [exact()]: the
+#' @param x,base,new Objects of class `minirec_counts` from [simulate_model()] or [exact()]: the
 #'   baseline first, as in [source_gains()].
 #' @param likes For simulations, `"expected"` likes (summed like probabilities; the default, as in
 #'   [gains_runs()] and [source_gains()]) or `"realized"` likes. Both estimate the same quantity;
@@ -40,7 +40,7 @@ gains <- function(base, new, focal = NULL, vs = NULL, likes = c("expected", "rea
   f <- grp(focal); v <- grp(vs)
   rel <- c(A_E = unname(f["a"] / v["a"]), G = unname(f["g"] / v["g"]))
   rel["A_L"] <- rel[["A_E"]] * rel[["G"]]
-  structure(list(per_source = per, focal = focal, vs = vs, relative = rel), class = "recgain_comparison")
+  structure(list(per_source = per, focal = focal, vs = vs, relative = rel), class = "minirec_comparison")
 }
 
 default_focal <- function(pos) {
@@ -52,7 +52,7 @@ default_focal <- function(pos) {
 }
 
 #' @export
-print.recgain_comparison <- function(x, ...) {
+print.minirec_comparison <- function(x, ...) {
   print(x$per_source, digits = 4, row.names = FALSE)
   cat(sprintf("\n%s against %s:  A_E = %.4f   G = %.4f   A_L = %.4f\n", paste(x$focal, collapse = "+"),
               paste(x$vs, collapse = "+"), x$relative["A_E"], x$relative["G"], x$relative["A_L"]))
