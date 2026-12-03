@@ -48,7 +48,7 @@ read_population(file, id)
 \item{id}{Population identifier (the \code{seed} column).}
 }
 \value{
-A data frame of class \code{recgain_population}.
+A data frame of class \code{minirec_population}.
 }
 \description{
 A population is a data frame with one row per user: \code{id}, position \code{x} in [0, 1], \code{role}

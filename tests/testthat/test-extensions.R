@@ -63,3 +63,51 @@ test_that("fourth audit: shapes with a default second argument, gains_runs() gro
   f <- exp_like_by_position(8, 2)
   expect_equal(f(0.3, 1.2), f(0.3, 1)); expect_equal(f(0.3, -0.4), f(0.3, 0))
 })
+
+test_that("pool_lifetime(): one day is pool_today(); longer pools hold the last days' articles", {
+  pop <- two_group(n = 37, seed = 1); m <- minimal_model(pop, n_read = 10, m_source = 5)
+  expect_identical(simulate_model(set_components(m, pool_lifetime(1)), 3, 1)$E, simulate_model(m, 3, 1)$E)
+  per_day <- 3 * 5 + 37
+  check_size <- component(function(state, pool, W, U, readers) {
+    if (nrow(pool) != min(state$day, 3) * per_day) stop("wrong pool size on day ", state$day)
+    read_weighted(10)(state, pool, W, U, readers) }, "read", "checks the pool")
+  expect_silent(simulate_model(set_components(m, pool_lifetime(3), check_size), 5, 1))
+  expect_error(pool_lifetime(0), "whole number")
+  expect_error(exact(set_components(m, pool_lifetime(2))), "no exact form for pool")
+})
+
+test_that("like_once(): a reader likes an article at most once", {
+  pop <- population(c(0.2, 0.8), sources = c(a = 0, b = 0.5, c = 1))     # 5 users, one article each a day
+  ones <- like_matrix(matrix(1, 5, 5))                                      # every impression would be liked
+  m <- set_components(minimal_model(pop, n_read = 4, m_source = 1), pool_lifetime(3), ones)
+  no_repeats <- component(function(state, events) {                        # stops at a second like of a pair
+    k <- paste(events$reader, events$article)[events$liked == 1]
+    if (any(k %in% state$memory$liked)) stop("liked twice")
+    state$memory$liked <- c(state$memory$liked, k); state }, "update", "checks likes")
+  expect_error(simulate_model(set_components(m, no_repeats), 4, 1), "liked twice")
+  r <- simulate_model(set_components(m, no_repeats, like_once(ones)), 4, 1)
+  expect_lt(sum(r$L), sum(r$E))
+  m1 <- minimal_model(two_group(n = 37, seed = 1), n_read = 10, m_source = 5)
+  expect_identical(simulate_model(set_components(m1, like_once()), 3, 1)$L, simulate_model(m1, 3, 1)$L)
+})
+
+test_that("like_saturating(): the r-th article from an author is liked with p exp(-gamma (r - 1))", {
+  base <- like_matrix(matrix(0.5, 10, 10))
+  f <- like_saturating(0.3, base)
+  pool <- data.frame(id = 1:5, author = c(7, 7, 8, 7, 8))
+  shown <- data.frame(reader = c(1, 1, 1, 1, 2), row = c(1, 3, 2, 4, 5))
+  expect_equal(f(list(), shown, pool), 0.5 * exp(-0.3 * c(0, 0, 1, 2, 0)))
+  pop <- two_group(n = 37, seed = 1); m <- minimal_model(pop, n_read = 10, m_source = 5)
+  expect_identical(simulate_model(set_components(m, like_saturating(0)), 2, 1)$P, simulate_model(m, 2, 1)$P)
+})
+
+test_that("test articles: random rule has a closed form; test_gains() reads them out", {
+  pop <- uniform_population(n = 97, seed = 1)
+  m1 <- minimal_model(pop, n_read = 20, m_source = 20); m0 <- set_rule(m1, rec_random())
+  e0 <- exact(m0, test_at = c(0.25, 0.5))
+  K <- 3 * 20 + 97                                                        # day's articles
+  expect_equal(e0$test$viewers, rep(97 * 20 / K + 3 * 20 / (K - 20 + 1), 2), tolerance = 1e-10)
+  tg <- test_gains(e0, exact(m1, test_at = c(0.25, 0.5)))
+  expect_named(tg, c("z", "a", "g", "l")); expect_equal(tg$l, tg$a * tg$g)
+  expect_error(exact(set_rule(m1, rec_matrix(matrix(1, 100, 100))), test_at = 0.5), "defined by positions")
+})

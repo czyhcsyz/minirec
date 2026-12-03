@@ -12,7 +12,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // exact_pi_cpp
 List exact_pi_cpp(NumericMatrix W, IntegerVector counts, IntegerVector self, IntegerVector targets, int n_read, int nodes, double window, NumericMatrix Wz);
-RcppExport SEXP _recgain_exact_pi_cpp(SEXP WSEXP, SEXP countsSEXP, SEXP selfSEXP, SEXP targetsSEXP, SEXP n_readSEXP, SEXP nodesSEXP, SEXP windowSEXP, SEXP WzSEXP) {
+RcppExport SEXP _minirec_exact_pi_cpp(SEXP WSEXP, SEXP countsSEXP, SEXP selfSEXP, SEXP targetsSEXP, SEXP n_readSEXP, SEXP nodesSEXP, SEXP windowSEXP, SEXP WzSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -30,7 +30,7 @@ END_RCPP
 }
 // unif_outer
 NumericMatrix unif_outer(double seed, double day, NumericVector readers, NumericVector articles, int purpose);
-RcppExport SEXP _recgain_unif_outer(SEXP seedSEXP, SEXP daySEXP, SEXP readersSEXP, SEXP articlesSEXP, SEXP purposeSEXP) {
+RcppExport SEXP _minirec_unif_outer(SEXP seedSEXP, SEXP daySEXP, SEXP readersSEXP, SEXP articlesSEXP, SEXP purposeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -45,7 +45,7 @@ END_RCPP
 }
 // unif_pairs
 NumericVector unif_pairs(double seed, double day, NumericVector readers, NumericVector articles, int purpose);
-RcppExport SEXP _recgain_unif_pairs(SEXP seedSEXP, SEXP daySEXP, SEXP readersSEXP, SEXP articlesSEXP, SEXP purposeSEXP) {
+RcppExport SEXP _minirec_unif_pairs(SEXP seedSEXP, SEXP daySEXP, SEXP readersSEXP, SEXP articlesSEXP, SEXP purposeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -60,7 +60,7 @@ END_RCPP
 }
 // draw_by_keys
 IntegerMatrix draw_by_keys(NumericMatrix W, NumericMatrix U, int n, IntegerVector reader_ids, IntegerVector authors);
-RcppExport SEXP _recgain_draw_by_keys(SEXP WSEXP, SEXP USEXP, SEXP nSEXP, SEXP reader_idsSEXP, SEXP authorsSEXP) {
+RcppExport SEXP _minirec_draw_by_keys(SEXP WSEXP, SEXP USEXP, SEXP nSEXP, SEXP reader_idsSEXP, SEXP authorsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -75,14 +75,14 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_recgain_exact_pi_cpp", (DL_FUNC) &_recgain_exact_pi_cpp, 8},
-    {"_recgain_unif_outer", (DL_FUNC) &_recgain_unif_outer, 5},
-    {"_recgain_unif_pairs", (DL_FUNC) &_recgain_unif_pairs, 5},
-    {"_recgain_draw_by_keys", (DL_FUNC) &_recgain_draw_by_keys, 5},
+    {"_minirec_exact_pi_cpp", (DL_FUNC) &_minirec_exact_pi_cpp, 8},
+    {"_minirec_unif_outer", (DL_FUNC) &_minirec_unif_outer, 5},
+    {"_minirec_unif_pairs", (DL_FUNC) &_minirec_unif_pairs, 5},
+    {"_minirec_draw_by_keys", (DL_FUNC) &_minirec_draw_by_keys, 5},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_recgain(DllInfo *dll) {
+RcppExport void R_init_minirec(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

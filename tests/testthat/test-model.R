@@ -1,5 +1,5 @@
 paper_pop <- function() {
-  f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "recgain")
+  f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "minirec")
   x <- as.numeric(read.csv(f, colClasses = c("character", "numeric", "numeric", "numeric"))$x)
   population(x[-(1:3)], sources = c(left = x[1], center = x[2], right = x[3]))
 }
@@ -17,7 +17,7 @@ test_that("draws by exponential keys have the inclusion probabilities of weighte
   w <- c(1, 2, 3, 4, 10); W <- matrix(w, 1)
   want <- exact_pi(W, rep(1, 5), self = NA, n_read = 2)$pi
   n <- 20000; hits <- numeric(5)
-  for (d in seq_len(n)) { s <- recgain:::.draw_by_keys(W, recgain:::.unif_outer(1, d, 1, 1:5, 1L), 2L, 0L, 1:5); hits[s] <- hits[s] + 1 }
+  for (d in seq_len(n)) { s <- minirec:::.draw_by_keys(W, minirec:::.unif_outer(1, d, 1, 1:5, 1L), 2L, 0L, 1:5); hits[s] <- hits[s] + 1 }
   z <- (hits / n - want) / sqrt(want * (1 - want) / n)
   expect_lt(max(abs(z)), 4)
 })
@@ -42,7 +42,7 @@ test_that("simulation agrees with expected values (z-scores)", {
 
 test_that("exact() refuses models with components that have no exact form", {
   m <- minimal_model(two_group(n = 17, seed = 1), n_read = 5, m_source = 3)
-  m$update <- structure(function(state, events) state, class = c("recgain_component", "function"), kind = "update", label = "custom")
+  m$update <- structure(function(state, events) state, class = c("minirec_component", "function"), kind = "update", label = "custom")
   expect_error(exact(m), "no exact form for update")
 })
 
@@ -123,7 +123,7 @@ test_that("seeds do not change the caller's random number stream", {
 })
 
 test_that("default focal source: errors where there is no single middle source", {
-  df <- recgain:::default_focal
+  df <- minirec:::default_focal
   expect_error(df(c(a = 0, b = 0.4, c = 0.6, d = 1)), "equally near")
   expect_error(df(c(a = 0, b = 0.3, c = 0.7, d = 1)), "equally near")
   expect_error(df(c(left = 0, right = 1)), "fewer than three")

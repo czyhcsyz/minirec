@@ -4,18 +4,25 @@
 \alias{exact}
 \title{Expected counts of a static model}
 \usage{
-exact(model, days = 1, nodes = 96L, window = 80)
+exact(model, days = 1, test_at = NULL, nodes = 96L, window = 80)
 }
 \arguments{
 \item{model}{A model.}
 
 \item{days}{Number of days the expected counts cover (results scale linearly).}
 
+\item{test_at}{Positions of test articles. A test article at \code{z} is added to every reader's pool
+(one at a time, so test articles do not compete with each other) and is evaluated, not counted
+among the sources' or other authors' impressions. Needs a rule and a like component defined by
+positions (not \code{\link[=rec_matrix]{rec_matrix()}} or \code{\link[=like_matrix]{like_matrix()}}).}
+
 \item{nodes, window}{Passed to \code{\link[=exact_pi]{exact_pi()}}.}
 }
 \value{
-An object of class \code{recgain_counts}, like \code{\link[=simulate_model]{simulate_model()}}. Likes from ordinary authors are
-not computed (\code{NA}); impressions of ordinary authors are the remainder of \code{n_read}.
+An object of class \code{minirec_counts}, like \code{\link[=simulate_model]{simulate_model()}}. Likes from ordinary authors are
+not computed (\code{NA}); impressions of ordinary authors are the remainder of \code{n_read}. With
+\code{test_at}, also \code{test}: for each position, the expected viewers and likes of the test article
+over \code{days} days (see \code{\link[=test_gains]{test_gains()}}).
 }
 \description{
 Computes the expected values of the counts that \code{\link[=simulate_model]{simulate_model()}} produces, without Monte Carlo

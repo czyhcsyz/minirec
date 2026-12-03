@@ -11,7 +11,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 ```
 
-recgain asks one question: when a recommendation rule replaces a baseline, how do the exposure
+minirec asks one question: when a recommendation rule replaces a baseline, how do the exposure
 and the likes of content sources at different positions change? Users sit on a line from 0 to 1.
 Each day every user posts, a rule weights the day's articles for each reader, each reader is shown
 `n_read` of them, and likes each with a probability that falls with distance.
@@ -19,7 +19,7 @@ Each day every user posts, a rule weights the day's articles for each reader, ea
 ## A population and a model
 
 ```{r}
-library(recgain)
+library(minirec)
 pop  <- two_group(mu = 0.2, n = 197, seed = 1)       # two groups of ordinary users, sources at 0, 0.5, 1
 new  <- minimal_model(pop, alpha = 4, beta = 4, n_read = 40, m_source = 40)   # rule: weight exp(-4 d)
 base <- set_rule(new, rec_random())                  # baseline: random recommendation
