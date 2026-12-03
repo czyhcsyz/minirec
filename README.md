@@ -42,7 +42,7 @@ between 0.35 and 0.65; `population(x)` takes any positions.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("czyhcsyz/minirec@dev", build_vignettes = TRUE)
+remotes::install_github("czyhcsyz/minirec", build_vignettes = TRUE)
 
 library(minirec)
 pop  <- two_group(seed = 1)
@@ -97,9 +97,10 @@ paired random numbers; `check_against_exact()` checks a simulation against expec
 | update | `update_none()` |
 
 The [adding-components](vignettes/adding-components.Rmd) vignette has pieces written from scratch:
-positions that drift toward liked articles, and users who post at different rates. `rec_matrix()` and `like_matrix()`
-take any reader-by-author matrix, such as a follow graph or distances in several dimensions.
-`exact()` works for any model whose pieces all have an exact form; any model can be simulated.
+users who post at different rates, and positions that drift toward liked articles. `rec_matrix()`
+and `like_matrix()` take any reader-by-author matrix, such as a follow graph or distances in several
+dimensions. `exact()` works for any model whose pieces all have an exact form; any model can be
+simulated.
 
 ## 📚 Learn more
 

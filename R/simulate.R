@@ -30,7 +30,7 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
   st <- list(users = as.data.frame(model$pop), articles = NULL, day = 0L, memory = list())
   src <- sources_of(model$pop); src_names <- model$pop$name[match(src, model$pop$id)]
   src_pos <- setNames(model$pop$x[match(src, model$pop$id)], src_names)
-  readers_all <- st$users$id[st$users$reads]
+  readers_all <- st$users$id[st$users$reads]; ids_all <- st$users$id
   cols <- c(src_names, "ordinary"); nc <- length(cols)
   col_of <- function(author) { j <- match(author, src); ifelse(is.na(j), nc, j) }
   E <- L <- P <- matrix(0, length(readers_all), nc, dimnames = list(readers_all, cols))
@@ -79,12 +79,26 @@ simulate_model <- function(model, days = 30, seed = 1, block_mb = 50, daily = FA
     }
     if (uses_events) {
       st <- model$update(st, do.call(rbind, ev))
-      if (!identical(st$users$id[st$users$reads], readers_all))
-        stop("the update component changed who reads (day ", d, "); simulate_model() keeps the readers of day 1")
+      check_update(st, ids_all, readers_all, d)
     }
   }
   structure(list(E = E, L = L, P = P, posts = posts, days = days, type = "simulation", seed = seed, positions = src_pos,
                  daily = rec_daily, labels = vapply(model[c("post", "pool", "recommend", "read", "like", "update")],
                                                     function(cmp) attr(cmp, "label"), "")),
             class = "minirec_counts")
+}
+
+## after each update: the same users, the same readers, and positions that are numbers (x in [0, 1])
+check_update <- function(st, ids, readers, d) {
+  where <- paste0(" (day ", d, ")")
+  if (!is.list(st) || !is.data.frame(st$users)) stop("the update component must return the state, with users a data frame", where)
+  u <- st$users
+  if (!identical(u$id, ids)) stop("the update component changed the users", where, "; it may move them, not add, drop or reorder them")
+  if (!identical(u$id[u$reads], readers)) stop("the update component changed who reads", where, "; simulate_model() keeps the readers of day 1")
+  for (cl in pos_cols(u)) {
+    v <- u[[cl]]
+    if (!is.numeric(v) || any(!is.finite(v))) stop("after the update, position column ", cl, " must hold finite numbers", where)
+  }
+  if (any(u$x < 0 | u$x > 1)) stop("the update component moved users outside [0, 1]", where)
+  invisible(TRUE)
 }
