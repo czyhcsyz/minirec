@@ -1,5 +1,7 @@
 # minirec
 
+![minirec](man/figures/hero.png)
+
 A minimal agent-based model of how a feed's ranking rule changes the views and likes of sources
 at different positions.
 
