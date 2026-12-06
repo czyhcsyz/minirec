@@ -108,3 +108,5 @@ simulated.
 ## ⚖️ License
 
 MIT
+
+Figures use [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) and [Phosphor Icons](https://phosphoricons.com) (MIT).
