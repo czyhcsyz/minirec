@@ -33,12 +33,8 @@
 #' do: noise in each reader's `h` inflates `CV0(h)` and pulls `rho0` toward zero, while their
 #' product stays exact.
 #' Use expected counts ([exact()]) where possible; otherwise pass several runs as lists, which are
-#' summed before the factors are computed. Paired runs (the same seed under both rules) help most.
-#' In the paper's example population (`example_counts.csv`), one 30-day run under each rule
-#' inflates the center's `CV0(h)` by about 5\% if the runs are independent and 0.8\% if they are
-#' paired (the extremes': 0.4\% and 0.2\%), and lowers `rho0` by about as much; with one-day runs
-#' the center's `CV0(h)` is inflated by about 100\% and 23\%. Summing 20 paired 30-day runs leaves
-#' 0.1\%. `a`, `g` and `CV0(p)` show no systematic error in any of these settings.
+#' summed before the factors are computed. Paired runs (the same seed under both rules) help most,
+#' and the shorter the runs, the larger the effect.
 #'
 #' Readers with no baseline impressions in the runs are counted as "new readers" (`new_share`), but
 #' the baseline may reach them with a small probability; only expected counts separate the two.
@@ -62,7 +58,7 @@
 #'   group), `relative` (`A_E`, `G`, `A_L` of focal against vs), `focal`, `vs`, and `runs` (number
 #'   of simulation runs behind the counts; 0 for expected counts).
 #' @examples
-#' # Expected counts for the paper's example population (Table A1), one row per reader and source
+#' # Expected counts for the example population, one row per reader and source
 #' d <- read.csv(system.file("extdata", "example_counts.csv", package = "minirec"))
 #' source_gains(n0 = xtabs(n0 ~ reader + source, d), n1 = xtabs(n1 ~ reader + source, d),
 #'              p = xtabs(p ~ reader + source, d), focal = "center")

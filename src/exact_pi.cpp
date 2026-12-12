@@ -10,20 +10,18 @@
 // arrivals are expected, the probability is ~1 and the integral is 1 - exp(-w t_lo); above t_hi it
 // is ~0; in between, Gauss-Legendre quadrature.
 //
-// Quadrature panels. The paper's solvers used one panel [t_lo, t_hi]. That is accurate when the
-// panel is short on the time scale of the largest weights (the paper's settings), but not when a
-// small pool or widely spread weights stretch the panel over many time scales. The panel is
+// Quadrature panels. A single panel [t_lo, t_hi] is accurate when it is short on the time scale
+// of the largest weights (large pools, moderate weights), but not when a small pool or widely
+// spread weights stretch it over many time scales. The panel is
 // therefore split wherever (i) it is long relative to 1 / w for any target weight w whose
 // exponential has not yet died out, (ii) the expected number of arrivals changes by too much
 // across it, or (iii) it jumps by more than 0.8 sqrt(n_read) between neighbouring nodes, which
 // catches steps caused by non-target articles (e.g. a cluster of heavy ordinary authors while all
 // targets are light). Every panel is then also checked against a 48-node rule and bisected until
 // the two agree (the arrival criterion alone can miss a step when n_read is small: 0.8 sqrt(3) = 1.4
-// arrivals per gap lets two heavy articles through). In the paper's settings at beta <= 8 no panel
-// is split or bisected and the result is the same, bit for bit, as the paper's solvers; at beta = 16
-// a few readers are bisected and change by at most 2e-15.
+// arrivals per gap lets two heavy articles through).
 //
-// Generalises the paper's solvers (exact_pi_ns.cpp, exact_pi_sep.cpp, probe_ns.cpp):
+// The general case handled here:
 //   * readers and authors are separate sets; W is a readers x authors weight matrix;
 //   * each author posts counts[k] articles that all carry the same weight for a given reader;
 //   * self[r] is the author whose articles reader r never sees (its own), or -1;
@@ -136,7 +134,7 @@ List exact_pi_cpp(NumericMatrix W, IntegerVector counts, IntegerVector self, Int
       auto wt_of = [&](int i) { if (i < T) { const int a = tg[i]; return (a == me) ? 0.0 : std::max(0.0, wr[a]); }
                                 return std::max(0.0, wz[r + (size_t)R * (i - T)]); };
 
-      // ---- window: the paper's, widened only where its bracketing assumption fails ----
+      // ---- window around n_read - 1 expected arrivals, widened where it would not bracket the step ----
       double tlo = tfor(std::max(1.0, (double)(n_read - 1) - window));
       if (1 - pool_cdf(tlo, M - 1) > 1e-13) tlo = 0;              // n_read arrivals already possible below t_lo
       std::vector<double> edges; edges.push_back(tlo);

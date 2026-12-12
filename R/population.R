@@ -22,11 +22,10 @@ population <- function(x, sources = c(left = 0, center = 0.5, right = 1)) {
   p
 }
 
-#' @describeIn population Two groups of ordinary users, as in the paper's two-group family: the left
-#'   group is drawn from a normal distribution with mean `mu` and standard deviation `sd`, truncated to
+#' @describeIn population Two groups of ordinary users: the left group is drawn from a normal
+#'   distribution with mean `mu` and standard deviation `sd`, truncated to
 #'   `[max(0, mu - h), min(0.49, mu + h)]` with `h = max(0.04, min(0.15, 0.49 - mu))`; the right group
-#'   is its mirror image around 0.5. The family is the paper's, but these are not the paper's draws
-#'   (read those with [read_population()]).
+#'   is its mirror image around 0.5.
 #' @param mu Center of the left group.
 #' @param sd Standard deviation before truncation.
 #' @param n Number of ordinary users; the left group gets `floor(n / 2)`, the right group the rest.
@@ -41,7 +40,7 @@ two_group <- function(mu = 0.2, sd = 0.06, n = 497,
   with_seed(seed, population(c(sort(draw(nl)), sort(1 - draw(n - nl))), sources))
 }
 
-#' @describeIn population The paper's polarized populations: two groups at `mu = 0.10`.
+#' @describeIn population A polarized population: `two_group()` with `mu = 0.10`.
 #' @param ... Further arguments to `two_group()`.
 #' @export
 polarized_population <- function(..., seed = NULL) two_group(mu = 0.10, ..., seed = seed)
@@ -61,9 +60,10 @@ with_seed <- function(seed, code) {
   set.seed(seed); code
 }
 
-#' @describeIn population Read one population of the paper from `populations.csv` (columns `seed`,
-#'   `idx`, `x`; the first three users of each population are the sources at 0, 0.5 and 1).
-#' @param file Path to `populations.csv`.
+#' @describeIn population Read one population from a CSV file that holds several, with columns
+#'   `seed` (population identifier), `idx` (user index) and `x` (position); the first three users of
+#'   each population are the sources at 0, 0.5 and 1.
+#' @param file Path to the CSV file.
 #' @param id Population identifier (the `seed` column).
 #' @export
 read_population <- function(file, id) {

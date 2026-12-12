@@ -1,12 +1,12 @@
-paper_pop <- function() {
+bundled_pop <- function() {
   f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "minirec")
   x <- as.numeric(read.csv(f, colClasses = c("character", "numeric", "numeric", "numeric"))$x)
   population(x[-(1:3)], sources = c(left = x[1], center = x[2], right = x[3]))
 }
 
-test_that("expected counts reproduce the paper's example population (Table A1)", {
-  skip_on_cran()                                                     # Table A1 is also checked from example_counts.csv
-  m1 <- minimal_model(paper_pop()); m0 <- set_rule(m1, rec_random())
+test_that("expected counts reproduce the reference gains of the bundled population", {
+  skip_on_cran()                                                     # the same values are also checked from example_counts.csv
+  m1 <- minimal_model(bundled_pop()); m0 <- set_rule(m1, rec_random())
   cmp <- gains(exact(m0), exact(m1))
   expect_equal(unname(cmp$relative), c(1.2378, 0.5894, 0.7295), tolerance = 1e-3)
   expect_equal(cmp$per_source$a[2], 0.8628, tolerance = 1e-3)
@@ -81,7 +81,7 @@ test_that("the default focal source is the one nearest the middle, whatever the 
   expect_identical(gains(exact(m0), exact(m1))$focal, "center")
 })
 
-test_that("two_group follows the paper's window", {
+test_that("two_group keeps each group inside its window", {
   x <- two_group(mu = 0.45, seed = 3)$x
   ord <- x[-(1:3)]
   expect_true(all(ord[1:248] <= 0.49) && all(ord[249:497] >= 0.51))

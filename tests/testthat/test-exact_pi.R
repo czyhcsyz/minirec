@@ -29,7 +29,7 @@ test_that("a marginal article equals an extra one-article author in a large pool
   expect_equal(as.numeric(m), as.numeric(a), tolerance = 1e-12)   # identical: the target competes with the same pool
 })
 
-test_that("reproduces the paper's stored probabilities (population 60018010, beta = 4)", {
+test_that("reproduces the stored probabilities of the bundled population (beta = 4)", {
   f <- system.file("extdata", "pop60018010_pi_q1_beta4.csv", package = "minirec")
   d <- read.csv(f, colClasses = c("character", "numeric", "numeric", "numeric"))
   x <- as.numeric(d$x); N <- length(x)
@@ -96,7 +96,7 @@ test_that("invalid post counts are rejected", {
   expect_error(exact_pi(matrix(1, 2, 3), c(1, -1, 2), self = NA, targets = 1, n_read = 1), "non-negative")
 })
 
-test_that("steps in arrivals caused by non-target articles are resolved (third audit)", {
+test_that("steps in arrivals caused by non-target articles are resolved", {
   ## heavy ordinary authors near the reader, light targets: the arrivals jump where no target weight is
   W <- matrix(c(rep(1e-6, 3), rep(1, 110), rep(1e-6, 500)), 1)
   a <- exact_pi(W, c(100, 100, 100, rep(1, 610)), targets = 1:3)
@@ -104,7 +104,7 @@ test_that("steps in arrivals caused by non-target articles are resolved (third a
   W2 <- matrix(c(rep(1e-6, 3), rep(1, 110), rep(1e-6, 30)), 1)         # small pool: identity check runs
   a2 <- exact_pi(W2, c(10, 10, 10, rep(1, 140)), targets = 1:3)
   expect_equal(a2$pi[1, 1], 2.3532509104e-06, tolerance = 1e-8)
-  ## the paper's components at a smaller scale
+  ## the default components at a smaller scale
   m <- minimal_model(uniform_population(n = 197, seed = 2), beta = 16, m_source = 20, n_read = 20)
   expect_equal(unname(exact(m)$pi[3, 2]), 6.7703869359e-04, tolerance = 1e-8)
 })
@@ -126,7 +126,7 @@ test_that("Wz and self are checked", {
   expect_error(exact_pi(W, rep(2, 4), n_read = 2, Wz = matrix(c(1, NA), 2)), "finite and non-negative")
 })
 
-test_that("small n_read: two heavy articles, each step below the arrival criterion (fourth audit)", {
+test_that("small n_read: two heavy articles, each step below the arrival criterion", {
   r <- exact_pi(matrix(c(1, 8.16e-05, 5.26e-05), 1), c(2L, 6L, 287L), targets = 3L, n_read = 3L)
   expect_equal(r$pi[1, 1], 0.00337625169592, tolerance = 1e-10)   # independent integral
 })
