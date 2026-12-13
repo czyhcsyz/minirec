@@ -4,7 +4,7 @@ example <- function() {
   list(n0 = w("n0"), n1 = w("n1"), p = w("p"))
 }
 
-test_that("source_gains() reproduces every entry of Table A1 from the example counts", {
+test_that("source_gains() reproduces the reference decomposition from the example counts", {
   e <- example()
   d <- source_gains(e$n0, e$n1, e$p, focal = "center")
   tab <- d$table[d$table$group %in% c("center", "left+right"), ]

@@ -37,5 +37,5 @@ set_rule(model, rule)
 }
 \description{
 A model is a population plus one component of each kind: post, pool, recommend, read, like,
-update. \code{minimal_model()} sets the components of the paper's model; \code{set_components()} replaces any of them.
+update. \code{minimal_model()} sets the default components; \code{set_components()} replaces any of them.
 }

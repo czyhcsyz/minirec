@@ -18,7 +18,7 @@
 #' @details The integral over arrival time is split into panels wherever a single panel would be
 #'   long relative to the time scale of the largest weights or would span many arrivals (small pools,
 #'   widely spread weights); where it was split, each panel is checked against a rule with half as
-#'   many nodes and bisected until the two agree. In the paper's settings no panel is split. For
+#'   many nodes and bisected until the two agree. For
 #'   readers whose pool is small (fewer than `n_read + window` articles) the probabilities of all
 #'   authors are also computed and checked to sum to `n_read`.
 #' @return A list with `pi` (readers x targets), `pi_marginal` (readers x Z) and `pool_size`

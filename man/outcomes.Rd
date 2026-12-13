@@ -27,5 +27,5 @@ than three sources, or two sources equally near the middle, give \code{focal}.}
 each source's exposure gain \code{a}, like-rate gain \code{g} and likes gain \code{l = a * g}, and, between a
 focal group of sources and a comparison group, the relative exposure \code{A_E}, relative like rate
 \code{G} and relative likes \code{A_L = A_E * G}. Within a group, impressions and likes are summed before
-the ratio is taken (the paper's pooled extremes, X).
+the ratio is taken (for example, the two extreme sources pooled).
 }

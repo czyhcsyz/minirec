@@ -5,7 +5,7 @@
 #' each source's exposure gain `a`, like-rate gain `g` and likes gain `l = a * g`, and, between a
 #' focal group of sources and a comparison group, the relative exposure `A_E`, relative like rate
 #' `G` and relative likes `A_L = A_E * G`. Within a group, impressions and likes are summed before
-#' the ratio is taken (the paper's pooled extremes, X).
+#' the ratio is taken (for example, the two extreme sources pooled).
 #'
 #' @param x,base,new Objects of class `minirec_counts` from [simulate_model()] or [exact()]: the
 #'   baseline first, as in [source_gains()].

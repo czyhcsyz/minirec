@@ -53,7 +53,7 @@ test_that("a baseline that already favors nearby content", {
   expect_equal(g44$relative[["A_L"]], g08$relative[["A_L"]] / g04$relative[["A_L"]], tolerance = 1e-10)
 })
 
-test_that("fourth audit: shapes with a default second argument, gains_runs() groups, positions beyond the ends", {
+test_that("shapes with a default second argument, gains_runs() groups, positions beyond the ends", {
   pop <- two_group(n = 37, seed = 1)
   m <- function(sh) minimal_model(pop, rule = rec_proximity(sh), n_read = 10, m_source = 5)
   expect_equal(exact(m(function(d, a = 4) exp(-a * d)))$E, exact(m(exp_weight(4)))$E, tolerance = 1e-12)

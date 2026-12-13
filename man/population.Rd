@@ -43,7 +43,7 @@ read_population(file, id)
 
 \item{...}{Further arguments to \code{two_group()}.}
 
-\item{file}{Path to \code{populations.csv}.}
+\item{file}{Path to the CSV file.}
 
 \item{id}{Population identifier (the \code{seed} column).}
 }
@@ -58,17 +58,17 @@ users in every respect except that, by default, they post more. Users may carry 
 }
 \section{Functions}{
 \itemize{
-\item \code{two_group()}: Two groups of ordinary users, as in the paper's two-group family: the left
-group is drawn from a normal distribution with mean \code{mu} and standard deviation \code{sd}, truncated to
+\item \code{two_group()}: Two groups of ordinary users: the left group is drawn from a normal
+distribution with mean \code{mu} and standard deviation \code{sd}, truncated to
 \verb{[max(0, mu - h), min(0.49, mu + h)]} with \code{h = max(0.04, min(0.15, 0.49 - mu))}; the right group
-is its mirror image around 0.5. The family is the paper's, but these are not the paper's draws
-(read those with \code{\link[=read_population]{read_population()}}).
+is its mirror image around 0.5.
 
-\item \code{polarized_population()}: The paper's polarized populations: two groups at \code{mu = 0.10}.
+\item \code{polarized_population()}: A polarized population: \code{two_group()} with \code{mu = 0.10}.
 
 \item \code{uniform_population()}: Ordinary users spread uniformly over [0, 1].
 
-\item \code{read_population()}: Read one population of the paper from \code{populations.csv} (columns \code{seed},
-\code{idx}, \code{x}; the first three users of each population are the sources at 0, 0.5 and 1).
+\item \code{read_population()}: Read one population from a CSV file that holds several, with columns
+\code{seed} (population identifier), \code{idx} (user index) and \code{x} (position); the first three users of
+each population are the sources at 0, 0.5 and 1.
 
 }}

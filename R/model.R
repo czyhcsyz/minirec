@@ -1,7 +1,7 @@
 #' The minimal model and how to change it
 #'
 #' A model is a population plus one component of each kind: post, pool, recommend, read, like,
-#' update. `minimal_model()` sets the components of the paper's model; `set_components()` replaces any of them.
+#' update. `minimal_model()` sets the default components; `set_components()` replaces any of them.
 #'
 #' @param pop A population (see [population()]).
 #' @param alpha,beta Selectivity of liking and of the proximity-based rule.
